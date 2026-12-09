@@ -1,0 +1,78 @@
+{
+  "name": "astra-backgrounds",
+  "displayName": "ASTRA Backgrounds",
+  "description": "Анимированные фоны ASTRA-HUB в области кода VS Code",
+  "version": "0.3.0",
+  "publisher": "fkejxdhejc",
+  "private": true,
+  "engines": {
+    "vscode": "^1.149.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "astraBackgrounds.choose",
+        "title": "Выбрать фон редактора",
+        "category": "ASTRA Backgrounds"
+      },
+      {
+        "command": "astraBackgrounds.disable",
+        "title": "Отключить фон редактора",
+        "category": "ASTRA Backgrounds"
+      }
+    ]
+  },
+  "files": [
+    "extension.cjs",
+    "selection.cjs",
+    "launcher.cjs",
+    "Запустить ASTRA Backgrounds.command",
+    "backgrounds.json",
+    "dist/",
+    "media/",
+    "src/astra/layout/InterfaceBackground/MilkyWay/hyperiux/",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/selection.test.cjs",
+    "vscode:prepublish": "npm run typecheck && npm run build",
+    "package": "vsce package --no-dependencies --skip-license",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "postprocessing": "6.39.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "sass": "1.104.1",
+    "three": "0.187.0",
+    "typescript": "5.9.3"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KUZURAKI/ASTRA-VS-CODE-BACKGROUNDS.git"
+  }
+}

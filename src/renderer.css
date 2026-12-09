@@ -1,0 +1,72 @@
+.astra-background-layer {
+  position: absolute;
+  overflow: hidden;
+  display: none;
+  pointer-events: none;
+  background-color: var(--vscode-editor-background);
+  --background-glyph: #d3ddff;
+  --background-scene-animation: none;
+}
+
+.astra-background-layer[data-theme="light"] {
+  --background-glyph: #243f66;
+}
+
+.astra-background-scene {
+  position: absolute;
+  inset: 0;
+  opacity: var(--astra-scene-opacity);
+}
+
+.astra-minimap-filter {
+  position: absolute;
+  pointer-events: none;
+}
+
+.monaco-workbench[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) > .monaco-grid-view > .astra-background-layer,
+.monaco-workbench[data-astra-mode="editor"]:not(.hc-light, .hc-black) > .monaco-grid-view:has(.part.editor .editor-instance .monaco-editor) > .astra-background-layer {
+  display: block;
+}
+
+.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor:has(.editor-instance .monaco-editor),
+.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor > .content:has(.editor-instance .monaco-editor),
+.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor .editor-container:has(.editor-instance .monaco-editor),
+.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor .editor-instance :is(.monaco-editor, .lines-content.monaco-editor-background, .monaco-editor .margin, .minimap) {
+  background-color: transparent !important;
+}
+
+.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor .editor-instance .minimap > canvas:not(.minimap-decorations-layer) {
+  filter: url(#astra-minimap-ink);
+}
+
+.monaco-workbench[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) > .monaco-grid-view {
+  .part:is(.editor, .sidebar, .activitybar),
+  .part:is(.editor, .sidebar, .activitybar) > :is(.content, .title),
+  .part.sidebar :is(.pane, .pane-header, .monaco-list-rows),
+  .part.editor :is(.editor-group-container > .title, .tabs-and-actions-container) {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  .part.editor .tabs-container > .tab {
+    background-color: color-mix(in srgb, var(--vscode-tab-inactiveBackground, transparent) 45%, transparent) !important;
+  }
+
+  .part.editor .tabs-container > .tab.active {
+    background-color: color-mix(in srgb, var(--vscode-tab-activeBackground, transparent) 65%, transparent) !important;
+  }
+}
+
+.monaco-workbench.modern-ui-tabs[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) .part.editor {
+  .editor-group-container > .title.tabs {
+    --astra-active-tab: color-mix(in srgb, var(--vscode-tab-activeBackground, var(--vscode-editor-background)) 55%, transparent);
+    --modern-ui-connected-tab-active-background: var(--astra-active-tab) !important;
+    --modern-ui-connected-tab-active-hover-background: color-mix(in srgb, var(--vscode-tab-activeBackground, var(--vscode-editor-background)) 65%, transparent) !important;
+    --modern-ui-editor-tab-active-background: var(--astra-active-tab) !important;
+    --modern-ui-editor-tab-unfocused-active-background: var(--astra-active-tab) !important;
+  }
+
+  .tabs-container > .tab.active {
+    background-color: transparent !important;
+  }
+}

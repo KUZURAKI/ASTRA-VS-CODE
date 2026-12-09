@@ -1,0 +1,38 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #07070b;
+  pointer-events: none;
+  transition: filter var(--transition);
+
+  &[data-palette="dither"] {
+    background: linear-gradient(155deg, #001122 35%, #b90070 100%);
+  }
+
+  &[data-palette="chrome-arcs"] {
+    background: radial-gradient(ellipse at 70% 40%, #242632, #08080b 65%);
+  }
+
+  &[data-palette="gradient-blinds"] {
+    background: linear-gradient(130deg, #271637, #422592 60%, #100918);
+  }
+
+  &[data-palette="grainient"] {
+    background: linear-gradient(145deg, #120f17, #9a3412 66%, #f97316);
+  }
+
+  &[data-palette="faulty-terminal"] {
+    background: #070e0b;
+  }
+
+  :global([data-theme="light"]) &:not([data-preview]) {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--background-scene-animation, var(--motion-fade-in) 480ms var(--motion-ease-out) both);
+  }
+}

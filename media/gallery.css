@@ -1,0 +1,140 @@
+body {
+  margin: 0;
+  color: var(--vscode-foreground);
+  font: var(--vscode-font-size) var(--vscode-font-family), sans-serif;
+}
+
+main {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 42px);
+}
+
+h1 {
+  margin: 0 0 24px;
+  color: var(--vscode-editor-foreground);
+  font-size: clamp(22px, 4vw, 34px);
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+legend {
+  margin-bottom: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+  border-radius: 7px;
+  background: var(--vscode-editorWidget-background);
+  cursor: pointer;
+}
+
+.card:hover,
+.card:has(:checked) {
+  border-color: var(--vscode-focusBorder);
+}
+
+.card:has(:focus-visible) {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+
+.card input {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  accent-color: var(--vscode-button-background);
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--vscode-editor-background);
+}
+
+.theme-preview {
+  display: grid;
+  place-items: center;
+}
+
+.caption {
+  padding: 9px 10px;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+output {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+footer p {
+  flex: 0 1 100%;
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
+}
+
+button {
+  padding: 7px 12px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 4px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+select {
+  max-width: 100%;
+  padding: 6px 8px;
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  border: 1px solid var(--vscode-dropdown-border);
+  border-radius: 4px;
+  font: inherit;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}

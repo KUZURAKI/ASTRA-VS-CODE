@@ -1,0 +1,111 @@
+@property --bloom-glow-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 37%;
+}
+
+@property --bloom-glow-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 64%;
+}
+
+@property --bloom-glow-spread {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 67%;
+}
+
+@property --bloom-glow-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #d9f56b;
+}
+
+.bloom {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 48.6% 23.14%, #101110 0%, rgb(16 17 16 / 84.4%) 10.28%, rgb(16 17 16 / 50%) 20.55%, rgb(16 17 16 / 15.6%) 30.83%, transparent 41.1%),
+    radial-gradient(circle at 77.47% 83.94%, #5f5b63 0%, rgb(95 91 99 / 84.4%) 13.78%, rgb(95 91 99 / 50%) 27.55%, rgb(95 91 99 / 15.6%) 41.33%, transparent 55.1%),
+    radial-gradient(circle at 8.82% 38.74%, #0d162f 0%, rgb(13 22 47 / 84.4%) 12.46%, rgb(13 22 47 / 50%) 24.93%, rgb(13 22 47 / 15.6%) 37.39%, transparent 49.85%),
+    #242724;
+  transition: filter var(--transition), opacity var(--transition);
+
+  &:not([data-preview]) {
+    opacity: 0.84;
+  }
+
+  :global([data-theme="light"]) &:not([data-preview]) {
+    filter: invert(1) hue-rotate(180deg);
+    opacity: 0.56;
+  }
+
+  &::before,
+  &::after {
+    position: absolute;
+    content: "";
+  }
+
+  &::before {
+    inset: 0;
+    background:
+      radial-gradient(circle at 65.23% 46.43%, #242724 0%, rgb(36 39 36 / 84.4%) 19.02%, rgb(36 39 36 / 50%) 38.05%, rgb(36 39 36 / 15.6%) 57.07%, transparent 76.1%),
+      radial-gradient(
+        circle at var(--bloom-glow-x) var(--bloom-glow-y),
+        var(--bloom-glow-color) 0%,
+        color-mix(in srgb, var(--bloom-glow-color) 84.4%, transparent) calc(var(--bloom-glow-spread) * 0.25),
+        color-mix(in srgb, var(--bloom-glow-color) 50%, transparent) calc(var(--bloom-glow-spread) * 0.5),
+        color-mix(in srgb, var(--bloom-glow-color) 15.6%, transparent) calc(var(--bloom-glow-spread) * 0.75),
+        transparent var(--bloom-glow-spread)
+      );
+    transition: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: bloomDrift 14s ease-in-out infinite;
+
+      @keyframes bloomDrift {
+        0%,
+        100% {
+          --bloom-glow-x: 37%;
+          --bloom-glow-y: 64%;
+          --bloom-glow-spread: 67%;
+          --bloom-glow-color: #d9f56b;
+        }
+
+        30% {
+          --bloom-glow-x: 21%;
+          --bloom-glow-y: 44%;
+          --bloom-glow-spread: 58%;
+          --bloom-glow-color: #a4e47c;
+        }
+
+        60% {
+          --bloom-glow-x: 54%;
+          --bloom-glow-y: 77%;
+          --bloom-glow-spread: 80%;
+          --bloom-glow-color: #dbfa91;
+        }
+
+        82% {
+          --bloom-glow-x: 45%;
+          --bloom-glow-y: 36%;
+          --bloom-glow-spread: 64%;
+          --bloom-glow-color: #b6ec68;
+        }
+      }
+    }
+  }
+
+  &::after {
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 52%, rgb(0 0 0 / 38.4%) 100%),
+      url("./grain.png") 0 0 / 128px 128px repeat;
+    mix-blend-mode: overlay;
+    opacity: 0.58;
+  }
+}

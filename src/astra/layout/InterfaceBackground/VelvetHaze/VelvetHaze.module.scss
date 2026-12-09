@@ -1,0 +1,34 @@
+.haze {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 37% at 70% 1%, rgb(154 79 176 / 76%), transparent 75%),
+    linear-gradient(157deg, transparent 47%, #060506 76%),
+    radial-gradient(80% 75% at 28% 22%, #d2d1d6 0%, #b6acd6 30%, transparent 76%),
+    #111112;
+  transition: filter var(--transition), opacity var(--transition);
+
+  &:not([data-preview]) {
+    opacity: 0.58;
+  }
+
+  :global([data-theme="light"]) &:not([data-preview]) {
+    filter: invert(1) hue-rotate(180deg);
+    opacity: 0.47;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+
+    &[data-rendered] {
+      visibility: visible;
+    }
+  }
+}
