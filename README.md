@@ -1,8 +1,10 @@
 <div align="center">
 
-# ASTRA Backgrounds
+# ASTRA VS CODE
 
-**12 анимированных фонов из ASTRA-HUB для обычного редактора VS Code на macOS**
+**Анимации для редактора VS Code на macOS**
+
+Сейчас в проекте 12 анимированных фонов из ASTRA-HUB.
 
 [Режимы](#режимы) · [Интерфейс](#интерфейс) · [Установка](#установка) · [Сборка](#сборка)
 
@@ -27,7 +29,7 @@
 
 ## Установка
 
-1. Собери `astra-backgrounds-0.4.0.vsix` или возьми готовый пакет и установи его командой **Extensions: Install from VSIX…**.
+1. Собери `astra-backgrounds-0.4.1.vsix` или возьми готовый пакет и установи его командой **Extensions: Install from VSIX…**.
 2. Закрой VS Code через **⌘Q**. Открой **Запустить ASTRA Backgrounds.command** из папки проекта. Для запуска нужен Node.js в `PATH`.
 3. Нажми **⌘⇧P** → **ASTRA Backgrounds: Выбрать фон редактора**. Выбери сцену, режим и нажми **Применить**.
 
@@ -45,4 +47,4 @@ npm run package
 
 Команда упаковки проверяет типы, собирает `dist/` для запускателя и создаёт установочный `.vsix` в папке проекта. Сборка проверена на Node.js 24 и VS Code 1.149.1 для macOS Apple Silicon.
 
-Сцены перенесены из [ASTRA-HUB](https://github.com/KUZURAKI/ASTRA-HUB). Уведомления о стороннем коде собраны в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Сцены перенесены из [ASTRA-HUB](https://github.com/KUZURAKI/ASTRA-HUB).

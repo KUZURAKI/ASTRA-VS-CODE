@@ -2,7 +2,7 @@
   "name": "astra-backgrounds",
   "displayName": "ASTRA Backgrounds",
   "description": "Анимированные фоны ASTRA-HUB в области кода VS Code",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "fkejxdhejc",
   "private": true,
   "engines": {
@@ -37,8 +37,7 @@
     "backgrounds.json",
     "dist/",
     "media/",
-    "src/astra/layout/InterfaceBackground/MilkyWay/hyperiux/",
-    "THIRD_PARTY_NOTICES.md"
+    "src/astra/layout/InterfaceBackground/MilkyWay/hyperiux/"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
