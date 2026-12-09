@@ -39,34 +39,16 @@
   filter: url(#astra-minimap-ink);
 }
 
-.monaco-workbench[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) > .monaco-grid-view {
-  .part:is(.editor, .sidebar, .activitybar),
-  .part:is(.editor, .sidebar, .activitybar) > :is(.content, .title),
-  .part.sidebar :is(.pane, .pane-header, .monaco-list-rows),
-  .part.editor :is(.editor-group-container > .title, .tabs-and-actions-container) {
-    background-color: transparent !important;
-    background-image: none !important;
-  }
-
-  .part.editor .tabs-container > .tab {
-    background-color: color-mix(in srgb, var(--vscode-tab-inactiveBackground, transparent) 45%, transparent) !important;
-  }
-
-  .part.editor .tabs-container > .tab.active {
-    background-color: color-mix(in srgb, var(--vscode-tab-activeBackground, transparent) 65%, transparent) !important;
-  }
+.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) > .monaco-grid-view .part.editor :is(.editor-group-container > .title, .tabs-and-actions-container) {
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
-.monaco-workbench.modern-ui-tabs[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) .part.editor {
-  .editor-group-container > .title.tabs {
-    --astra-active-tab: color-mix(in srgb, var(--vscode-tab-activeBackground, var(--vscode-editor-background)) 55%, transparent);
-    --modern-ui-connected-tab-active-background: var(--astra-active-tab) !important;
-    --modern-ui-connected-tab-active-hover-background: color-mix(in srgb, var(--vscode-tab-activeBackground, var(--vscode-editor-background)) 65%, transparent) !important;
-    --modern-ui-editor-tab-active-background: var(--astra-active-tab) !important;
-    --modern-ui-editor-tab-unfocused-active-background: var(--astra-active-tab) !important;
-  }
-
-  .tabs-container > .tab.active {
+.monaco-workbench[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) > .monaco-grid-view {
+  .part:is(.editor, .sidebar, .activitybar),
+  .part:is(.sidebar, .activitybar) > :is(.content, .title),
+  .part.sidebar :is(.pane, .pane-header, .monaco-list-rows) {
     background-color: transparent !important;
+    background-image: none !important;
   }
 }

@@ -2,7 +2,7 @@
   "name": "astra-backgrounds",
   "displayName": "ASTRA Backgrounds",
   "description": "Анимированные фоны ASTRA-HUB в области кода VS Code",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "fkejxdhejc",
   "private": true,
   "engines": {
@@ -73,6 +73,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/KUZURAKI/ASTRA-VS-CODE-BACKGROUNDS.git"
+    "url": "https://github.com/KUZURAKI/ASTRA-VS-CODE.git"
   }
 }
