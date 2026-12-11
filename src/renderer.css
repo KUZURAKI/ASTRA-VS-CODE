@@ -1,21 +1,35 @@
+.astra-background-host {
+  display: contents;
+  pointer-events: none;
+}
+
 .astra-background-layer {
   position: absolute;
   overflow: hidden;
-  display: none;
   pointer-events: none;
   background-color: var(--vscode-editor-background);
   --background-glyph: #d3ddff;
   --background-scene-animation: none;
 }
 
+.astra-background-layer[hidden] {
+  display: none !important;
+}
+
 .astra-background-layer[data-theme="light"] {
   --background-glyph: #243f66;
 }
 
-.astra-background-scene {
+.astra-background-scene,
+.astra-background-scene > :is(img, video) {
   position: absolute;
   inset: 0;
-  opacity: var(--astra-scene-opacity);
+  width: 100%;
+  height: 100%;
+}
+
+.astra-background-scene > :is(img, video) {
+  object-fit: cover;
 }
 
 .astra-minimap-filter {
@@ -23,32 +37,18 @@
   pointer-events: none;
 }
 
-.monaco-workbench[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) > .monaco-grid-view > .astra-background-layer,
-.monaco-workbench[data-astra-mode="editor"]:not(.hc-light, .hc-black) > .monaco-grid-view:has(.part.editor .editor-instance .monaco-editor) > .astra-background-layer {
-  display: block;
-}
-
-.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor:has(.editor-instance .monaco-editor),
-.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor > .content:has(.editor-instance .monaco-editor),
-.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor .editor-container:has(.editor-instance .monaco-editor),
-.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor .editor-instance :is(.monaco-editor, .lines-content.monaco-editor-background, .monaco-editor .margin, .minimap) {
-  background-color: transparent !important;
-}
-
-.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) .part.editor .editor-instance .minimap > canvas:not(.minimap-decorations-layer) {
-  filter: url(#astra-minimap-ink);
-}
-
-.monaco-workbench[data-astra-mode]:not(.hc-light, .hc-black) > .monaco-grid-view .part.editor :is(.editor-group-container > .title, .tabs-and-actions-container) {
-  background-color: transparent !important;
-  background-image: none !important;
-}
-
-.monaco-workbench[data-astra-mode="sidebar"]:not(.hc-light, .hc-black) > .monaco-grid-view {
-  .part:is(.editor, .sidebar, .activitybar),
-  .part:is(.sidebar, .activitybar) > :is(.content, .title),
-  .part.sidebar :is(.pane, .pane-header, .monaco-list-rows) {
+.monaco-workbench:not(.hc-light, .hc-black) > .monaco-grid-view {
+  .part:is(.editor, .sidebar, .activitybar)[data-astra-region],
+  .part:is(.editor, .sidebar, .activitybar)[data-astra-region] > :is(.content, .title),
+  .part.sidebar[data-astra-region] :is(.pane, .pane-header, .monaco-list-rows),
+  .part.editor[data-astra-region] .editor-container:has(.editor-instance .monaco-editor),
+  .part.editor[data-astra-region] .editor-instance :is(.monaco-editor, .lines-content.monaco-editor-background, .monaco-editor .margin, .minimap),
+  .part.editor[data-astra-region] :is(.editor-group-container > .title, .tabs-and-actions-container) {
     background-color: transparent !important;
     background-image: none !important;
+  }
+
+  .part.editor[data-astra-region] .editor-instance .minimap > canvas:not(.minimap-decorations-layer) {
+    filter: url(#astra-minimap-ink);
   }
 }

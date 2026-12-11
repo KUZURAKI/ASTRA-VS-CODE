@@ -2,7 +2,7 @@
   "name": "astra-backgrounds",
   "displayName": "ASTRA Backgrounds",
   "description": "Анимированные фоны ASTRA-HUB в области кода VS Code",
-  "version": "0.4.1",
+  "version": "0.5.1",
   "publisher": "fkejxdhejc",
   "private": true,
   "engines": {
@@ -33,7 +33,7 @@
     "extension.cjs",
     "selection.cjs",
     "launcher.cjs",
-    "Запустить ASTRA Backgrounds.command",
+    "start.command",
     "backgrounds.json",
     "dist/",
     "media/",

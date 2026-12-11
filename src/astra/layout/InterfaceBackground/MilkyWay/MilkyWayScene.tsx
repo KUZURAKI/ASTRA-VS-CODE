@@ -7,8 +7,8 @@ import { particleProps, type MilkyWaySceneProps } from "./MilkyWay.type";
 
 const MilkyWayScene = ({ preview, frameLoop, onReady }: MilkyWaySceneProps) => (
   <Canvas
-    dpr={preview ? 1 : [1, 2]}
-    gl={{ antialias: false, powerPreference: preview ? "low-power" : "high-performance" }}
+    dpr={preview ? 1 : [1, 1.5]}
+    gl={{ antialias: false, powerPreference: "low-power" }}
     camera={{ position: [-1, -1.8, 4], fov: 45, near: 0.01, far: 200 }}
     frameloop={frameLoop}
     onCreated={onReady}

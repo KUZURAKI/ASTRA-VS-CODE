@@ -28,6 +28,7 @@ export const paintFaultyTerminal: ScenePainter = (canvas, preview) => {
   });
   const buffers = createTerminalBuffers(gl);
   const { targets, cells, resizeCells, bindTextures } = buffers;
+  gl.bindVertexArray(vao);
 
   gl.useProgram(cellShader.program);
   gl.uniform1i(cell.uPrev0, 0);
@@ -70,9 +71,7 @@ export const paintFaultyTerminal: ScenePainter = (canvas, preview) => {
 
       if (resizeCells(columns, rows)) fresh = true;
       const target = targets[1 - current];
-      gl.bindVertexArray(vao);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
-      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       gl.viewport(0, 0, cells.width, cells.height);
       gl.useProgram(cellShader.program);
       bindTextures(targets[current].textures);

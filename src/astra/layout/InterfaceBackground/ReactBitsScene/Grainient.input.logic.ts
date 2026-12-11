@@ -4,7 +4,7 @@ import { grainient, type GrainSample, type GrainSpin } from "./ReactBitsScene.ty
 const { stirLife, twirlLife, maxStirs, maxTwirl } = grainient;
 
 export const createGrainientInput = (canvas: HTMLCanvasElement, preview: boolean) => {
-const stirs = new Float32Array(maxStirs * 4);
+  const stirs = new Float32Array(maxStirs * 4);
   const weights = new Float32Array(maxStirs);
   const twirls = new Float32Array(maxTwirl * 4);
   const trail: GrainSample[] = [];
@@ -56,7 +56,6 @@ const stirs = new Float32Array(maxStirs * 4);
     }
 
     while (trail.length && trail[trail.length - 1].age > stirLife) trail.pop();
-    weights.fill(0);
     trail.forEach((sample, index) => {
       const fade = 1 - sample.age / stirLife;
       const cap = Math.min(1, 2.2 / Math.max(Math.hypot(sample.vx, sample.vy), .001));
@@ -66,7 +65,6 @@ const stirs = new Float32Array(maxStirs * 4);
 
     for (const spin of spins) spin.age += dt;
     while (spins.length && spins[spins.length - 1].age > twirlLife) spins.pop();
-    twirls.fill(0);
     spins.forEach((spin, index) => {
       const envelope = Math.min(1, spin.age / .18) * (1 - spin.age / twirlLife) ** 2;
       twirls.set([spin.x, spin.y, spin.direction * 2.4 * envelope, .16 + .1 * Math.min(1, spin.age / .5)], index * 4);
@@ -78,10 +76,16 @@ const stirs = new Float32Array(maxStirs * 4);
     if (!playing) {
       trail.length = 0;
       spins.length = 0;
-      weights.fill(0);
-      twirls.fill(0);
     }
   };
 
-  return { stirs, weights, twirls, update, playback };
+  return {
+    stirs,
+    weights,
+    twirls,
+    get stirCount() { return trail.length; },
+    get twirlCount() { return spins.length; },
+    update,
+    playback,
+  };
 };

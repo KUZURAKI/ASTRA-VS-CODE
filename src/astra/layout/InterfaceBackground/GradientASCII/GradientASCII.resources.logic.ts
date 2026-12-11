@@ -63,6 +63,7 @@ export const sizeTarget = (gl: WebGL2RenderingContext, target: Target, width: nu
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0);
   });
+  gl.drawBuffers(target.textures.map((_, index) => gl.COLOR_ATTACHMENT0 + index));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 };
 

@@ -46,14 +46,26 @@ export const createVelvetRenderer = (context: WebGL2RenderingContext) => {
   const smear = context.getUniformLocation(program, "uSmear");
   const ripples = context.getUniformLocation(program, "uRipple[0]");
 
+  context.useProgram(program);
+  context.bindVertexArray(attributes);
+  let width = 0;
+  let height = 0;
+  let dpr = 0;
+
   return {
     draw(frame: VelvetHazeFrame) {
-      const { drawingBufferWidth: width, drawingBufferHeight: height } = context;
-      context.useProgram(program);
-      context.bindVertexArray(attributes);
-      context.viewport(0, 0, width, height);
-      context.uniform2f(resolution, width, height);
-      context.uniform1f(ratio, frame.dpr);
+      const nextWidth = context.drawingBufferWidth;
+      const nextHeight = context.drawingBufferHeight;
+      if (width !== nextWidth || height !== nextHeight) {
+        width = nextWidth;
+        height = nextHeight;
+        context.viewport(0, 0, width, height);
+        context.uniform2f(resolution, width, height);
+      }
+      if (dpr !== frame.dpr) {
+        dpr = frame.dpr;
+        context.uniform1f(ratio, dpr);
+      }
       context.uniform1f(time, frame.time);
       context.uniform1f(grain, Math.floor(frame.time * 24) % 4096);
       context.uniform2fv(lamp, frame.lamp);

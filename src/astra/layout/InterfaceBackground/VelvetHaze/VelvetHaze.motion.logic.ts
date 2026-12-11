@@ -16,11 +16,13 @@ export const tickVelvetLight = (
   const target = activePointer ?? driftPosition(frame.time);
   const follow = 1 - Math.exp(-step * (activePointer ? 6 : 1.2));
 
+  const smearFollow = 1 - Math.exp(-step * 5);
+
   for (const axis of axes) {
     const distance = (target[axis] - frame.lamp[axis]) * follow;
     const velocity = step ? clamp(distance / step, -3, 3) : 0;
     frame.lamp[axis] += distance;
-    frame.smear[axis] += (velocity * 0.06 - frame.smear[axis]) * (1 - Math.exp(-step * 5));
+    frame.smear[axis] += (velocity * 0.06 - frame.smear[axis]) * smearFollow;
   }
 
   const strength = activePointer ? 1 : 0.5;

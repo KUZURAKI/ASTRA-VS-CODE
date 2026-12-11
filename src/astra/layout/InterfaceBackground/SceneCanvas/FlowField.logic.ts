@@ -18,6 +18,8 @@ export const paintFlowField: ScenePainter = (canvas, preview) => {
 
   const trace = (time: number, step: number) => {
     const scale = Math.min(width, height);
+    const horizontalTime = time * .24;
+    const verticalTime = time * .20;
     context.fillStyle = "rgba(5, 5, 10, .095)";
     context.fillRect(0, 0, width, height);
     context.lineWidth = preview ? .6 : .84;
@@ -25,14 +27,15 @@ export const paintFlowField: ScenePainter = (canvas, preview) => {
     for (let group = 0; group < tones.length; group++) {
       context.strokeStyle = tones[group];
       context.beginPath();
+      const stride = scale * step * (.36 + group * .075);
 
       for (let index = group * 3; index < particles.length; index += tones.length * 3) {
         const x = particles[index];
         const y = particles[index + 1];
         const nx = x / width;
         const ny = y / height;
-        let vx = Math.sin(ny * 8 + nx * 3 + time * .24) * .19;
-        let vy = Math.cos(nx * 7 - ny * 4 - time * .20) * .17;
+        let vx = Math.sin(ny * 8 + nx * 3 + horizontalTime) * .19;
+        let vy = Math.cos(nx * 7 - ny * 4 - verticalTime) * .17;
 
         for (const [cx, cy, strength] of eddies) {
           const dx = (nx - cx) * width / scale;
@@ -42,7 +45,6 @@ export const paintFlowField: ScenePainter = (canvas, preview) => {
           vy += dx * turn;
         }
 
-        const stride = scale * step * (.36 + group * .075);
         const nextX = x + vx * stride;
         const nextY = y + vy * stride;
         if (--particles[index + 2] <= 0 || nextX < 0 || nextY < 0 || nextX > width || nextY > height) {

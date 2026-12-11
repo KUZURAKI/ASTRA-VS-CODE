@@ -64,14 +64,26 @@ const createShaderPainter = (source: string): ScenePainter => (canvas, preview) 
   if (!renderer) return null;
 
   const { gl, programs: [{ program, uniforms }], vao, dispose } = renderer;
+  let width = 0;
+  let height = 0;
+  let pixel = 0;
+  gl.useProgram(program);
+  gl.bindVertexArray(vao);
+
   return {
     draw(frame) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(program);
-      gl.bindVertexArray(vao);
-      gl.uniform2f(uniforms.uSize ?? null, canvas.width, canvas.height);
+      if (width !== canvas.width || height !== canvas.height) {
+        width = canvas.width;
+        height = canvas.height;
+        gl.viewport(0, 0, width, height);
+        gl.uniform2f(uniforms.uSize ?? null, width, height);
+      }
+      const nextPixel = Math.max(1, Math.round((preview ? 2 : 3) * frame.dpr));
+      if (pixel !== nextPixel) {
+        pixel = nextPixel;
+        gl.uniform1f(uniforms.uPixel ?? null, pixel);
+      }
       gl.uniform1f(uniforms.uTime ?? null, frame.time);
-      gl.uniform1f(uniforms.uPixel ?? null, Math.max(1, Math.round((preview ? 2 : 3) * frame.dpr)));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose,

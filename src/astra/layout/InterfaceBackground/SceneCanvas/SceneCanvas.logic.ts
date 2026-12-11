@@ -16,7 +16,7 @@ export const useSceneCanvas = ({ painter, preview = false, onReady }: SceneCanva
     let previous = 0;
     let painted = false;
     let disposed = false;
-    const renderer = painter(canvas, preview, () => resize());
+    const renderer = painter(canvas, preview, () => resize(true));
     if (!renderer) {
       ready();
       return;
@@ -31,16 +31,20 @@ export const useSceneCanvas = ({ painter, preview = false, onReady }: SceneCanva
       }
     };
 
-    const resize = () => {
+    const resize = (refresh = false) => {
       if (disposed) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (!width || !height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, preview ? 1 : 1.5, Math.sqrt(1_600_000 / (width * height)));
-      if (width !== frame.width || height !== frame.height || dpr !== frame.dpr) {
+      const resized = width !== frame.width || height !== frame.height || dpr !== frame.dpr;
+      if (!resized && !refresh) return;
+      if (resized) {
         Object.assign(frame, { width, height, dpr, step: 0 });
-        canvas.width = Math.max(1, Math.round(width * dpr));
-        canvas.height = Math.max(1, Math.round(height * dpr));
+        const pixelWidth = Math.max(1, Math.round(width * dpr));
+        const pixelHeight = Math.max(1, Math.round(height * dpr));
+        if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+        if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       }
       draw();
     };
@@ -58,10 +62,11 @@ export const useSceneCanvas = ({ painter, preview = false, onReady }: SceneCanva
 
     const sync = () => {
       const playing = visible && !document.hidden && !motion.matches;
+      if (playing === Boolean(request)) return;
       renderer.playback?.(playing);
-      if (playing && !request) {
+      if (playing) {
         request = requestAnimationFrame(animate);
-      } else if (!playing && request) {
+      } else {
         cancelAnimationFrame(request);
         request = 0;
         previous = 0;
@@ -72,7 +77,7 @@ export const useSceneCanvas = ({ painter, preview = false, onReady }: SceneCanva
       visible = entry.isIntersecting;
       sync();
     });
-    const dimensions = new ResizeObserver(resize);
+    const dimensions = new ResizeObserver(() => resize());
     intersection.observe(canvas);
     dimensions.observe(canvas);
     motion.addEventListener("change", sync);

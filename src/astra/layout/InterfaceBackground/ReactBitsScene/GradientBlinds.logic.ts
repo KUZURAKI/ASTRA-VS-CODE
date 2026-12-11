@@ -26,17 +26,28 @@ export const paintGradientBlinds: ScenePainter = (canvas, preview) => {
   gl.uniform1f(u.uSway, gradientBlinds.sway);
   gl.uniform1f(u.uIntro, 1);
   gl.uniform3f(u.uLightColor, 1, 1, 1);
+  gl.bindVertexArray(vao);
+  const minimumWidth = preview ? gradientBlinds.previewMinimumWidth : gradientBlinds.minimumWidth;
+  let pixelWidth = 0;
+  let pixelHeight = 0;
+  let blinds = 0;
 
   return {
     draw({ width, time }) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(program);
-      gl.bindVertexArray(vao);
-      gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+      if (pixelWidth !== canvas.width || pixelHeight !== canvas.height) {
+        pixelWidth = canvas.width;
+        pixelHeight = canvas.height;
+        gl.viewport(0, 0, pixelWidth, pixelHeight);
+        gl.uniform2f(u.uResolution, pixelWidth, pixelHeight);
+      }
+      const nextBlinds = Math.max(1, Math.min(gradientBlinds.blindCount, Math.floor(width / minimumWidth)));
+      if (blinds !== nextBlinds) {
+        blinds = nextBlinds;
+        gl.uniform1f(u.uBlindCount, blinds);
+      }
       gl.uniform1f(u.uTime, time);
       gl.uniform1f(u.uSwayTime, time);
       gl.uniform1f(u.uGrainTime, Math.floor(time * 24) * 17.13);
-      gl.uniform1f(u.uBlindCount, Math.max(1, Math.min(gradientBlinds.blindCount, Math.floor(width / (preview ? gradientBlinds.previewMinimumWidth : gradientBlinds.minimumWidth)))));
       gl.uniform2f(u.uMouse,
         canvas.width * (.5 + .22 * Math.sin(time * .23) + .05 * Math.sin(time * .61 + 1.3)),
         canvas.height * (.5 - .16 * Math.sin(time * .31 + .7) - .04 * Math.sin(time * .83)));

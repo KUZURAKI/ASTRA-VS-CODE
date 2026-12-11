@@ -138,3 +138,24 @@ select:focus-visible {
   outline: 2px solid var(--vscode-focusBorder);
   outline-offset: 2px;
 }
+
+.controls,
+.custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.custom {
+  margin: 14px 0 0;
+}
+
+.custom label {
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none !important;
+}

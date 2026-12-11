@@ -1,9 +1,10 @@
 export const createTerminalBuffers = (gl: WebGL2RenderingContext) => {
   const cells = { width: 0, height: 0, x: 0, y: 0 };
+  const attachments = [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1];
   const targets = Array.from({ length: 2 }, () => {
     const framebuffer = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-    const textures = [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1].map((attachment) => {
+    const textures = attachments.map((attachment) => {
       const texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -13,6 +14,7 @@ export const createTerminalBuffers = (gl: WebGL2RenderingContext) => {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, attachment, gl.TEXTURE_2D, texture, 0);
       return texture;
     });
+    gl.drawBuffers(attachments);
     return { framebuffer, textures };
   });
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);

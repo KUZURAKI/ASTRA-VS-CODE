@@ -38,6 +38,11 @@ export const paintGrainient: ScenePainter = (canvas, preview) => {
   gl.uniform1f(fu.uSettle, 1);
   gl.uniform1f(fu.uReveal, 1);
 
+  gl.bindVertexArray(vao);
+  gl.useProgram(composite.program);
+  gl.uniform1i(cu.uField, 0);
+  gl.uniform1f(cu.uGrain, .08);
+
   const input = createGrainientInput(canvas, preview);
   let fieldWidth = 0;
   let fieldHeight = 0;
@@ -57,16 +62,20 @@ export const paintGrainient: ScenePainter = (canvas, preview) => {
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
       }
 
-      gl.bindVertexArray(vao);
       gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
       gl.viewport(0, 0, fieldWidth, fieldHeight);
       gl.useProgram(field.program);
       gl.uniform1f(fu.uAspect, aspect);
       gl.uniform1f(fu.uTime, time * .16);
       gl.uniform1f(fu.uExtent, aspect * Math.abs(direction[0]) + Math.abs(direction[1]));
-      gl.uniform4fv(fu.uStir, input.stirs);
-      gl.uniform1fv(fu.uStirWeight, input.weights);
-      gl.uniform4fv(fu.uTwirl, input.twirls);
+      const { stirCount, twirlCount } = input;
+      gl.uniform1i(fu.uStirCount, stirCount);
+      gl.uniform1i(fu.uTwirlCount, twirlCount);
+      if (stirCount) {
+        gl.uniform4fv(fu.uStir, input.stirs, 0, stirCount * 4);
+        gl.uniform1fv(fu.uStirWeight, input.weights, 0, stirCount);
+      }
+      if (twirlCount) gl.uniform4fv(fu.uTwirl, input.twirls, 0, twirlCount * 4);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -74,8 +83,6 @@ export const paintGrainient: ScenePainter = (canvas, preview) => {
       gl.useProgram(composite.program);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, target);
-      gl.uniform1i(cu.uField, 0);
-      gl.uniform1f(cu.uGrain, .08);
       gl.uniform1f(cu.uGrainSize, 1.2 * dpr);
       gl.uniform1f(cu.uFrame, Math.floor(time * 24) % 97);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

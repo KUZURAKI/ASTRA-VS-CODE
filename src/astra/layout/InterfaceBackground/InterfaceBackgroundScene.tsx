@@ -9,10 +9,11 @@ import { paintChromeArcs, paintDither } from "./SceneCanvas/SceneCanvas.gl.logic
 import { paintFlowField } from "./SceneCanvas/FlowField.logic";
 import type { InterfaceBackgroundSceneProps } from "./InterfaceBackground.type";
 
+const AnimeFire = lazy(() => import("./AnimeFire/AnimeFire"));
 const GradientASCII = lazy(() => import("./GradientASCII/GradientASCII"));
 const ReactBitsScene = lazy(() => import("./ReactBitsScene/ReactBitsScene"));
 
-const InterfaceBackgroundScene = ({ id, preview = false, onReady }: InterfaceBackgroundSceneProps) => {
+const InterfaceBackgroundScene = ({ id, preview = false, onReady, theme = "dark" }: InterfaceBackgroundSceneProps) => {
   switch (id) {
     case "milky-way":
       return (
@@ -46,6 +47,12 @@ const InterfaceBackgroundScene = ({ id, preview = false, onReady }: InterfaceBac
       return (
         <Suspense fallback={null}>
           <ReactBitsScene id={id} preview={preview} onReady={onReady} />
+        </Suspense>
+      );
+    case "anime-fire":
+      return (
+        <Suspense fallback={null}>
+          <AnimeFire theme={theme} />
         </Suspense>
       );
     case "standard":

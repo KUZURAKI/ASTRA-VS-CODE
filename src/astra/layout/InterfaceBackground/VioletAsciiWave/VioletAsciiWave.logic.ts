@@ -23,6 +23,12 @@ export const paintVioletAscii: ScenePainter = (canvas, _preview, refresh) => {
   video.playsInline = true;
   video.loop = true;
 
+  let lastSource: CanvasImageSource | undefined;
+  let lastFrame = -1;
+  let lastWidth = 0;
+  let lastHeight = 0;
+  let lastDpr = 0;
+
   return {
     draw({ width, height, dpr }) {
       const live = video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
@@ -30,6 +36,14 @@ export const paintVioletAscii: ScenePainter = (canvas, _preview, refresh) => {
       const sourceWidth = live ? video.videoWidth : poster.naturalWidth;
       const sourceHeight = live ? video.videoHeight : poster.naturalHeight;
       if (!sourceWidth || !sourceHeight) return poster.complete ? undefined : false;
+
+      const frame = live ? video.getVideoPlaybackQuality().totalVideoFrames : 0;
+      if (source === lastSource && frame === lastFrame && width === lastWidth && height === lastHeight && dpr === lastDpr) return;
+      lastSource = source;
+      lastFrame = frame;
+      lastWidth = width;
+      lastHeight = height;
+      lastDpr = dpr;
 
       const columns = Math.ceil(width / CELL_SIZE);
       const rows = Math.ceil(height / CELL_SIZE);
@@ -53,6 +67,7 @@ export const paintVioletAscii: ScenePainter = (canvas, _preview, refresh) => {
       context.textAlign = "center";
       context.textBaseline = "middle";
 
+      let previousShade = -1;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < columns; x++) {
           let energy = 0;
@@ -65,7 +80,10 @@ export const paintVioletAscii: ScenePainter = (canvas, _preview, refresh) => {
           }
           if (energy < 7) continue;
           const shade = Math.min(9, Math.floor(energy / 10));
-          context.fillStyle = colors[shade];
+          if (shade !== previousShade) {
+            previousShade = shade;
+            context.fillStyle = colors[shade];
+          }
           context.fillText(shades[Math.min(shades.length - 1, shade)], (x + .5) * CELL_SIZE, (y + .5) * CELL_SIZE);
         }
       }

@@ -158,6 +158,7 @@ export const useVelvetHaze = (preview: boolean, onReady?: () => void) => {
       canvas.removeEventListener("webglcontextlost", loseContext);
       canvas.removeEventListener("webglcontextrestored", restoreContext);
       renderer?.dispose();
+      if (!canvas.isConnected) context.getExtension("WEBGL_lose_context")?.loseContext();
       delete canvas.dataset.rendered;
     };
   }, [preview]);

@@ -33,7 +33,13 @@ export const useGlyphFieldView = ({ onReady }: GlyphFieldProps) => {
     let rows = 0;
     let cells: GlyphCell[] = [];
     const root = canvas.closest<HTMLElement>(".astra-background-layer") ?? document.documentElement;
-    const rootStyle = getComputedStyle(root);
+    let tone = "";
+    let contrast = 1;
+    const syncTheme = () => {
+      tone = getComputedStyle(root).getPropertyValue("--background-glyph").trim() || "#fff";
+      contrast = root.dataset.theme === "light" ? LIGHT_CONTRAST : 1;
+    };
+    syncTheme();
     let settleTimer = 0;
     let lastTime = 0;
     let frame = 0;
@@ -77,9 +83,7 @@ export const useGlyphFieldView = ({ onReady }: GlyphFieldProps) => {
     const draw = (time: number) => {
       const seconds = time / 1000;
       context.clearRect(0, 0, width, height);
-      context.fillStyle =
-        rootStyle.getPropertyValue("--background-glyph").trim() || "#fff";
-      const contrast = root.dataset.theme === "light" ? LIGHT_CONTRAST : 1;
+      context.fillStyle = tone;
       context.font = GLYPH_FONT;
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -106,6 +110,7 @@ export const useGlyphFieldView = ({ onReady }: GlyphFieldProps) => {
         const waveOffset = Math.sin(baseY * 0.008 + seconds * 0.4) * 2;
         const waveStrength = Math.cos(baseY * 0.014 - seconds * 0.6);
         const pointerOffsetY = baseY - pointer.y;
+        const pointerNearRow = pointerPresent && Math.abs(pointerOffsetY) < POINTER_RADIUS;
 
         for (let column = 0; column < columns; column += 1) {
           const cellColumn =
@@ -121,8 +126,8 @@ export const useGlyphFieldView = ({ onReady }: GlyphFieldProps) => {
 
           let pushX = 0;
           let pushY = 0;
-          if (pointerPresent) {
-            const dx = baseX - pointer.x;
+          const dx = baseX - pointer.x;
+          if (pointerNearRow && Math.abs(dx) < POINTER_RADIUS) {
             const distance = Math.hypot(dx, pointerOffsetY);
             if (distance < POINTER_RADIUS) {
               const force =
@@ -218,12 +223,16 @@ export const useGlyphFieldView = ({ onReady }: GlyphFieldProps) => {
     };
 
     const themeObserver = new MutationObserver(() => {
+      syncTheme();
       if (!reduceMotion) {
         return;
       }
       draw(0);
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => draw(0), THEME_SETTLE_DELAY);
+      settleTimer = window.setTimeout(() => {
+        syncTheme();
+        draw(0);
+      }, THEME_SETTLE_DELAY);
     });
     themeObserver.observe(root, {
       attributes: true,

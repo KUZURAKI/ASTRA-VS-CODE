@@ -1,14 +1,54 @@
 [
-  { "id": "standard", "title": "Стандартный" },
-  { "id": "milky-way", "title": "Млечный Путь" },
-  { "id": "violet-ascii-wave", "title": "Фиолетовая ASCII-волна" },
-  { "id": "bloom-field", "title": "Bloom Field" },
-  { "id": "velvet-haze", "title": "Velvet Haze" },
-  { "id": "chrome-arcs", "title": "Хромовые дуги" },
-  { "id": "flow-field", "title": "Поле потоков" },
-  { "id": "dither", "title": "Дизеринг" },
-  { "id": "gradient-ascii", "title": "Градиентный ASCII" },
-  { "id": "gradient-blinds", "title": "Gradient Blinds" },
-  { "id": "grainient", "title": "Grainient" },
-  { "id": "faulty-terminal", "title": "Faulty Terminal" }
+  {
+    "id": "standard",
+    "title": "Стандартный"
+  },
+  {
+    "id": "milky-way",
+    "title": "Млечный Путь"
+  },
+  {
+    "id": "violet-ascii-wave",
+    "title": "Фиолетовая ASCII-волна"
+  },
+  {
+    "id": "bloom-field",
+    "title": "Bloom Field"
+  },
+  {
+    "id": "velvet-haze",
+    "title": "Velvet Haze"
+  },
+  {
+    "id": "chrome-arcs",
+    "title": "Хромовые дуги"
+  },
+  {
+    "id": "flow-field",
+    "title": "Поле потоков"
+  },
+  {
+    "id": "dither",
+    "title": "Дизеринг"
+  },
+  {
+    "id": "gradient-ascii",
+    "title": "Градиентный ASCII"
+  },
+  {
+    "id": "gradient-blinds",
+    "title": "Gradient Blinds"
+  },
+  {
+    "id": "grainient",
+    "title": "Grainient"
+  },
+  {
+    "id": "faulty-terminal",
+    "title": "Faulty Terminal"
+  },
+  {
+    "id": "anime-fire",
+    "title": "Аниме-огонь"
+  }
 ]

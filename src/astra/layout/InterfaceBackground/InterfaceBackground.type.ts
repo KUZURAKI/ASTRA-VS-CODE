@@ -11,6 +11,7 @@ export const interfaceBackgroundIds = [
   "gradient-blinds",
   "grainient",
   "faulty-terminal",
+  "anime-fire",
 ] as const;
 
 export type InterfaceBackgroundId = (typeof interfaceBackgroundIds)[number];
@@ -22,6 +23,7 @@ export interface InterfaceBackgroundRendererProps {
 
 export interface InterfaceBackgroundSceneProps extends InterfaceBackgroundRendererProps {
   id: InterfaceBackgroundId;
+  theme?: "light" | "dark";
 }
 
 export interface InterfaceBackgroundTransition {

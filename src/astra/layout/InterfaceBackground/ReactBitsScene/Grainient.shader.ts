@@ -21,6 +21,8 @@ uniform float uSoftness;
 uniform float uFlow;
 uniform float uScale;
 uniform float uSilk;
+uniform int uStirCount;
+uniform int uTwirlCount;
 uniform vec4 uStir[24];
 uniform float uStirWeight[24];
 uniform vec4 uTwirl[4];
@@ -98,13 +100,13 @@ vec3 encode(vec3 c) {
 
 void main() {
   vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < uStirCount; i++) {
     float w = uStirWeight[i];
     if (w <= 0.0) continue;
     vec2 d = p - uStir[i].xy;
     p -= uStir[i].zw * w * exp(-dot(d, d) / 0.045);
   }
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < uTwirlCount; i++) {
     float angle = uTwirl[i].z;
     if (angle == 0.0) continue;
     vec2 d = p - uTwirl[i].xy;
@@ -127,15 +129,7 @@ void main() {
   float f = scaled - float(index);
   float edge = max(uSoftness * 0.5, fwidth(scaled) * 0.75);
   float shaped = smoothstep(0.5 - edge, 0.5 + edge, f);
-  vec3 from = uRamp[0];
-  vec3 to = uRamp[1];
-  for (int i = 0; i < 7; i++) {
-    if (i == index) {
-      from = uRamp[i];
-      to = uRamp[i + 1];
-    }
-  }
-  vec3 lab = mix(from, to, shaped);
+  vec3 lab = mix(uRamp[index], uRamp[index + 1], shaped);
   if (uSilk > 0.0) {
     vec2 grad = vec2(coord(p + vec2(0.004, 0.0)) - raw, coord(p + vec2(0.0, 0.004)) - raw) / 0.004;
     vec2 slope = grad * sin(3.14159265 * clamp(raw, 0.0, 1.0) * uBands) * uSilk * 4.0;

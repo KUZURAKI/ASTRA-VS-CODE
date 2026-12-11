@@ -1,18 +1,18 @@
 const fs = require("node:fs/promises");
+const { watch } = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { spawn } = require("node:child_process");
-const { readSelection } = require("./selection.cjs");
+const { hasActiveScene, readSelection } = require("./selection.cjs");
 
 const app = "/Applications/Visual Studio Code.app";
-const interval = 500;
 
 function workbenchUrl(file) {
   return pathToFileURL(file).href.replace(/^file:\/\//, "vscode-file://vscode-app");
 }
 
-function connect(child) {
+function connect(child, onEvent) {
   let nextId = 0;
   let buffer = "";
   const pending = new Map();
@@ -34,7 +34,10 @@ function connect(child) {
       const response = JSON.parse(buffer.slice(0, end));
       buffer = buffer.slice(end + 1);
       const request = pending.get(response.id);
-      if (!request) continue;
+      if (!request) {
+        if (response.method) onEvent(response);
+        continue;
+      }
 
       pending.delete(response.id);
       if (response.error) request.reject(new Error(response.error.message));
@@ -72,25 +75,58 @@ async function start(args) {
     stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"],
     env,
   });
-  const send = connect(child);
   const sessions = new Map();
   let active = true;
   let ready = false;
   let timer;
+  let syncing = false;
+  let pendingSync = false;
+  const isWorkbench = url => url.split(/[?#]/, 1)[0] === expected;
+
+  function schedule(delay = 25) {
+    if (!active) return;
+    if (syncing) {
+      pendingSync = true;
+      return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(sync, delay);
+  }
+
+  const send = connect(child, ({ method, params, sessionId }) => {
+    if (method === "Page.frameNavigated" && !params.frame.parentId) {
+      for (const session of sessions.values()) {
+        if (session.id !== sessionId) continue;
+        session.contextId = undefined;
+        session.settings = undefined;
+        session.retries = 0;
+        schedule();
+        break;
+      }
+    }
+    if ((method === "Target.targetCreated" || method === "Target.targetInfoChanged") &&
+        isWorkbench(params.targetInfo.url)) schedule();
+    if (method === "Target.targetDestroyed" && sessions.delete(params.targetId)) schedule();
+  });
+  const watcher = watch(folder, { persistent: false }, (_event, fileName) => {
+    if (!fileName || fileName === path.basename(prefs)) schedule();
+  });
+  watcher.on("error", error => console.error(error.message));
 
   const done = new Promise((resolve, reject) => {
     child.once("error", reject);
     child.once("close", resolve);
   }).finally(async () => {
     active = false;
+    watcher.close();
     clearTimeout(timer);
     await fs.rm(folder, { recursive: true, force: true });
   });
 
-  async function setScene(session, selection) {
+  async function setScene(session, settings, show) {
     if (!session.contextId) {
       const { frameTree } = await send("Page.getFrameTree", {}, session.id);
-      if (frameTree.frame.url.split(/[?#]/, 1)[0] !== expected) return;
+      if (!isWorkbench(frameTree.frame.url)) return true;
       const { executionContextId } = await send("Page.createIsolatedWorld", {
         frameId: frameTree.frame.id,
         worldName: "ASTRA Backgrounds",
@@ -99,13 +135,12 @@ async function start(args) {
     }
 
     const flags = { contextId: session.contextId, returnByValue: true };
-    const settings = JSON.stringify(selection);
     let result = await send("Runtime.evaluate", {
       ...flags,
       expression: 'globalThis.astraApply ? globalThis.astraApply(' + settings + ') : "missing"',
     }, session.id);
 
-    if (result.result.value === "missing" && selection.id !== "off") {
+    if (result.result.value === "missing" && show) {
       result = await send("Runtime.evaluate", {
         ...flags,
         expression: renderer + "\n" +
@@ -118,31 +153,53 @@ async function start(args) {
     if (result.exceptionDetails) {
       throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
     }
+    return result.result.value !== false;
   }
 
   async function sync() {
+    syncing = true;
+    let retry = false;
     try {
       const { targetInfos } = await send("Target.getTargets");
-      const targets = targetInfos.filter(({ type, url }) => type === "page" && url.split(/[?#]/, 1)[0] === expected);
+      const targets = targetInfos.filter(({ type, url }) => type === "page" && isWorkbench(url));
       const open = new Set(targets.map(({ targetId }) => targetId));
       ready ||= open.size > 0;
       for (const targetId of sessions.keys()) {
         if (!open.has(targetId)) sessions.delete(targetId);
       }
 
-      const selection = await readSelection(prefs);
+      const { mediaRoot, ...selection } = await readSelection(prefs);
+      const show = hasActiveScene(selection);
+      const settings = JSON.stringify({
+        ...selection,
+        enabled: show,
+        ...(mediaRoot ? { customBase: workbenchUrl(mediaRoot + "/") } : {}),
+      });
       for (const targetId of open) {
+        if (!show && !sessions.has(targetId)) continue;
         try {
           if (!sessions.has(targetId)) {
             const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
-            sessions.set(targetId, { id: sessionId });
+            sessions.set(targetId, { id: sessionId, retries: 0 });
+            await send("Page.enable", {}, sessionId);
           }
-          await setScene(sessions.get(targetId), selection);
+          const session = sessions.get(targetId);
+          if (session.settings === settings) continue;
+          if (await setScene(session, settings, show)) {
+            session.settings = settings;
+            session.retries = 0;
+          } else if (session.retries++ < 25) {
+            retry = true;
+          }
         } catch (error) {
           if (/закрыто/.test(error.message)) break;
           if (/execution context|context with specified id|context.*destroyed|frame.*detached/i.test(error.message)) {
             const session = sessions.get(targetId);
-            if (session) session.contextId = undefined;
+            if (session) {
+              session.contextId = undefined;
+              session.settings = undefined;
+              if (session.retries++ < 25) retry = true;
+            }
           } else if (/session.*(closed|not found)|target.*(closed|not found)/i.test(error.message)) {
             sessions.delete(targetId);
           } else {
@@ -153,10 +210,17 @@ async function start(args) {
     } catch (error) {
       if (active && !child.killed && !/закрыто/.test(error.message)) console.error(error.message);
     } finally {
-      if (active) timer = setTimeout(sync, interval);
+      syncing = false;
+      if (pendingSync || retry) {
+        schedule(pendingSync ? 25 : 250);
+        pendingSync = false;
+      }
     }
   }
-  timer = setTimeout(sync, 0);
+
+  void send("Target.setDiscoverTargets", { discover: true, filter: [{ type: "page" }] })
+    .catch(error => { if (!/закрыто/.test(error.message)) console.error(error.message); });
+  schedule(0);
 
   return { child, send, prefs, done, isReady: () => ready };
 }
